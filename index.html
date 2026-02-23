@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandra Martí - Dashboard Profesional</title>
+    <!-- Importamos la tipografía Inter como fallback para Graphik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Importamos Chart.js para el gráfico de radar -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Paleta Tecnológica Dark Mode (Estilo Databricks / Vercel) */
+            --primary: #3b82f6; /* Azul Tecnológico brillante */
+            --primary-light: #60a5fa;
+            --secondary: #1e293b; /* Slate oscuro para acentos */
+            --dark-bg: #000000; /* Negro puro para cabeceras */
+            --bg-color: #09090b; /* Zinc 950 - Fondo principal casi negro */
+            --card-bg: #18181b; /* Zinc 900 - Fondo de tarjetas */
+            --text-main: #f4f4f5; /* Zinc 100 - Texto principal muy claro */
+            --text-muted: #a1a1aa; /* Zinc 400 - Texto secundario gris */
+            --border-color: #27272a; /* Zinc 800 - Bordes sutiles */
+            
+            /* Bordes rectos y corporativos */
+            --radius-main: 4px;
+            --radius-small: 2px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Prioriza Graphik si está instalada, usa Inter por defecto, y luego fuentes del sistema */
+            font-family: 'Graphik', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .dashboard {
+            max-width: 1080px; 
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background: linear-gradient(135deg, var(--dark-bg), #0f172a);
+            padding: 32px;
+            border-radius: var(--radius-main);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary); 
+        }
+
+        .header-main {
+            max-width: 70%;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .profile-pic {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            background-color: var(--card-bg);
+            flex-shrink: 0;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .header-title p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
+            color: var(--primary-light);
+        }
+
+        .header-bio {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            opacity: 0.85;
+            max-width: 800px;
+            color: #d4d4d8;
+        }
+
+        .contact-info {
+            text-align: right;
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.03);
+            padding: 16px;
+            border-radius: var(--radius-main);
+            border: 1px solid rgba(255,255,255,0.05);
+            min-width: 250px;
+        }
+
+        .contact-info p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            color: #d4d4d8;
+        }
+
+        .contact-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .contact-link {
+            color: var(--primary-light); 
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+        /* KPIS */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 3px solid #3f3f46; /* Borde superior sutil */
+            transition: transform 0.2s, border-top-color 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-top-color: var(--primary);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* MAIN LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        /* CONTROLS & SIDEBAR */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .panel h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .mode-btn {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            border-radius: var(--radius-main);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .mode-btn:hover {
+            border-color: #52525b;
+            background: rgba(255,255,255,0.02);
+            color: var(--text-main);
+        }
+
+        .mode-btn.active {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+            box-shadow: inset 3px 0 0 var(--primary);
+        }
+
+        .mode-icon {
+            font-size: 1.1rem;
+            font-weight: bold;
+            opacity: 0.7;
+        }
+
+        .mode-btn.active .mode-icon {
+            opacity: 1;
+        }
+
+        .chart-container {
+            margin-top: 16px;
+            position: relative;
+            height: 240px; 
+            width: 100%;
+        }
+
+        /* LANGUAGES SECTION */
+        .lang-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .lang-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .lang-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .lang-level {
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .lang-bar-bg {
+            height: 4px; 
+            background: var(--border-color);
+            border-radius: var(--radius-small);
+            overflow: hidden;
+        }
+
+        .lang-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: var(--radius-small);
+        }
+
+        /* TECH STACK */
+        .tech-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .tech-pill {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: var(--radius-main);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tech-level {
+            font-size: 0.65rem;
+            padding: 3px 6px;
+            border-radius: var(--radius-small);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Colores Específicos por Nivel para Dark Mode */
+        .level-alto {
+            color: #34d399; /* Emerald 400 */
+            background: rgba(4, 120, 87, 0.2);
+            border: 1px solid #047857;
+        }
+        .level-medio {
+            color: var(--primary-light);
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .level-apr {
+            color: #fbbf24; /* Amber 300 */
+            background: rgba(180, 83, 9, 0.2);
+            border: 1px solid #b45309;
+        }
+
+        /* FEED */
+        .feed-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0; 
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            background: var(--border-color);
+            color: var(--text-main);
+            padding: 4px 12px;
+            border-radius: var(--radius-small);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .experiences-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .exp-card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, border-left 0.2s ease;
+            animation: fadeIn 0.4s ease-out forwards;
+            border-left: 4px solid transparent;
+        }
+
+        .exp-card:hover {
+            border-left: 4px solid var(--primary);
+        }
+
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 16px;
+        }
+
+        .exp-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .exp-company {
+            font-size: 0.95rem;
+            color: var(--primary-light);
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .exp-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            font-weight: 700;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: var(--radius-small);
+        }
+
+        .exp-desc {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        .exp-desc ul {
+            margin-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .exp-desc li {
+            margin-bottom: 6px;
+        }
+
+        .exp-highlight {
+            display: inline-block;
+            background: rgba(4, 120, 87, 0.1);
+            border: 1px solid #047857;
+            color: #34d399;
+            padding: 8px 12px;
+            border-radius: var(--radius-main);
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .tag {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: var(--radius-small);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* GANTT TIMELINE SECTION */
+        .gantt-container {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 20px;
+        }
+
+        .gantt-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .gantt-container::-webkit-scrollbar-track {
+            background: var(--card-bg);
+            border-radius: var(--radius-main);
+        }
+        .gantt-container::-webkit-scrollbar-thumb {
+            background: #52525b;
+            border-radius: var(--radius-main);
+        }
+        .gantt-container::-webkit-scrollbar-thumb:hover {
+            background: #71717a;
+        }
+        
+        .gantt-scroll-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gantt-grid {
+            display: grid;
+            grid-template-columns: repeat(216, 20px);
+            row-gap: 16px;
+            position: relative;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            width: max-content; 
+            align-items: start;
+        }
+
+        .gantt-grid-line {
+            grid-row: 1 / 8;
+            border-left: 1px solid rgba(255,255,255,0.05);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .gantt-year {
+            grid-row: 1;
+            font-weight: 800;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            padding-left: 6px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1;
+        }
+
+        /* LAS LÍNEAS / BARRAS FINAS (Estilo Sobrio) */
+        .gantt-bar {
+            color: #ffffff;
+            border-radius: var(--radius-main); 
+            padding: 10px 14px;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column; 
+            align-items: flex-start;
+            border: 1px solid rgba(255,255,255,0.1);
+            width: 100%;
+            overflow: hidden; 
+        }
+
+        .gantt-bar:hover, .gantt-bar.expanded {
+            filter: brightness(1.2);
+            z-index: 10;
+            overflow: visible;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            /* EXPANSION FIX: Permite que la barra crezca si el texto no cabe en los meses asignados */
+            width: max-content; 
+            min-width: 100%; 
+        }
+
+        .gantt-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .gantt-bar-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: hidden; 
+        }
+
+        .gantt-bar-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            line-height: 1.2;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            letter-spacing: 0.3px;
+        }
+
+        .gantt-bar-date {
+            font-size: 0.75rem;
+            opacity: 0.85;
+            font-weight: 600;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .gantt-indicator {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 8px;
+            border-radius: var(--radius-small);
+            font-size: 0.75rem;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .gantt-bar-desc {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-main);
+            width: 320px; 
+        }
+
+        .gantt-bar-desc.align-right {
+            align-self: flex-end; 
+        }
+
+        .gantt-bar.expanded .gantt-bar-desc {
+            max-height: 300px;
+            opacity: 1;
+            margin-top: 12px;
+            padding: 16px;
+            background: var(--card-bg);
+            border-radius: var(--radius-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        /* Colores Sólidos, Formales para las barras en Dark Mode */
+        .bg-retail { background-color: #3f3f46; } /* Zinc 700 */
+        .bg-data { background-color: #2563eb; } /* Blue 600 */
+        .bg-edu1 { background-color: #0284c7; } /* Sky 600 */
+        .bg-edu2 { background-color: #0d9488; } /* Teal 600 */
+        .bg-edu3 { background-color: #475569; } /* Slate 600 */
+        .bg-ops { background-color: #4f46e5; } /* Indigo 600 */
+        .bg-early { background-color: #27272a; } /* Zinc 800 */
+
+        /* FAQ SECTION */
+        .faq-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .faq-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-main);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .faq-item:hover {
+            border-color: #52525b;
+        }
+
+        .faq-question {
+            width: 100%;
+            text-align: left;
+            padding: 16px 20px;
+            background: transparent;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-icon {
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: var(--bg-color);
+            border-top: 1px solid transparent;
+        }
+
+        .faq-item.active .faq-answer {
+            border-top: 1px solid var(--border-color);
+        }
+
+        .faq-answer-inner {
+            padding: 16px 20px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .header-main {
+                max-width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .profile-section {
+                flex-direction: column;
+                text-align: center;
+                gap: 16px;
+            }
+            .contact-info {
+                width: 100%;
+                text-align: center;
+            }
+            .contact-info p {
+                justify-content: center;
+            }
+            .exp-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <!-- HEADER -->
+        <header>
+            <div class="header-main">
+                <div class="profile-section">
+                    <img src="sandra.png" alt="Foto de Sandra Martí" class="profile-pic" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTIwIDIxdi0yYTRgNCAwIDAgMC00LTRINThhNCA0IDAgMCAwLTRgNHYyIi8+PGNpcmNsZSBjeD0iMTIiIGN5PSI3IiByPSI0Ii8+PC9zdmc+'">
+                    <div class="header-title">
+                        <h1>SANDRA MARTÍ</h1>
+                        <p>Future Data Scientist | Pedagoga & EdTech Specialist | Statistics & Machine Learning</p>
+                    </div>
+                </div>
+                <div class="header-bio">
+                    Especialista en análisis de datos con una sólida base en Pedagogía y Metodología de las Ciencias del Comportamiento. Mi enfoque integra el rigor estadístico con una comprensión profunda del comportamiento humano para transformar datos complejos en decisiones estratégicas y conclusiones accionables. Cuento con experiencia en el diseño de investigaciones, modelado predictivo con R y la comunicación clara de hallazgos técnicos para optimizar procesos basados en evidencias.
+                </div>
+            </div>
+            <div class="contact-info">
+                <p>📍 Aretxabaleta (Guipúzcoa)</p>
+                <p>📧 <a href="mailto:sandra.marti1993@gmail.com" class="contact-link">sandra.marti1993@gmail.com</a></p>
+                <p>🔗 <a href="https://linkedin.com" target="_blank" class="contact-link">LinkedIn</a></p>
+            </div>
+        </header>
+
+        <!-- KPIS (Hitos Clave) -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Trayectoria Continua</div>
+                <div class="kpi-value">14 <span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">Años</span></div>
+                <div class="kpi-desc">Experiencia laboral progresiva y constante, compaginada íntegramente con educación superior a distancia.</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Excelencia Académica</div>
+                <div class="kpi-value">5 <span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">M.H.</span></div>
+                <div class="kpi-desc">Matrículas de Honor en el Grado (Nota media: 8,3). Reflejo de disciplina, rigor investigador y capacidad analítica.</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Versatilidad Profesional</div>
+                <div class="kpi-value">3 <span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">Sectores</span></div>
+                <div class="kpi-desc">Capacidad de adaptación demostrada dominando operativas en la Industria B2B, el sector Educación y Retail.</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Competencia Internacional</div>
+                <div class="kpi-value">C1 <span style="font-size: 1rem; color: var(--text-muted); font-weight: 600;">Inglés</span></div>
+                <div class="kpi-desc">Nivel avanzado certificado utilizado como lengua vehicular diaria para la gestión de cuentas y logística europea.</div>
+            </div>
+        </div>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            
+            <!-- SIDEBAR -->
+            <div class="sidebar">
+                
+                <!-- CONTROLS -->
+                <div class="panel controls-panel">
+                    <h3>Enfoque Profesional</h3>
+                    
+                    <button class="mode-btn active" onclick="setMode('data')" id="btn-data">
+                        <span class="mode-icon">DATA</span> 
+                        <div>
+                            <div style="font-weight: 700;">Analítica & Datos</div>
+                            <div style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">Data Science, R, Research</div>
+                        </div>
+                    </button>
+
+                    <button class="mode-btn" onclick="setMode('ops')" id="btn-ops">
+                        <span class="mode-icon">OPS</span> 
+                        <div>
+                            <div style="font-weight: 700;">Customer care, logistics & marketing</div>
+                            <div style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">Gestión Logística, B2B, Webflow</div>
+                        </div>
+                    </button>
+
+                    <button class="mode-btn" onclick="setMode('edu')" id="btn-edu">
+                        <span class="mode-icon">EDU</span> 
+                        <div>
+                            <div style="font-weight: 700;">E-Learning & EdTech</div>
+                            <div style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">Diseño Instruccional, Pedagogía</div>
+                        </div>
+                    </button>
+
+                    <!-- RADAR CHART -->
+                    <div class="chart-container">
+                        <canvas id="skillsRadar"></canvas>
+                    </div>
+                </div>
+
+                <!-- LANGUAGES -->
+                <div class="panel">
+                    <h3>Idiomas</h3>
+                    <div class="lang-list">
+                        <div class="lang-item">
+                            <div class="lang-header">
+                                <span>Inglés (Avanzado)</span>
+                                <span class="lang-level">C1</span>
+                            </div>
+                            <div class="lang-bar-bg"><div class="lang-bar-fill" style="width: 85%;"></div></div>
+                        </div>
+                        <div class="lang-item">
+                            <div class="lang-header">
+                                <span>Castellano y Catalán</span>
+                                <span class="lang-level">Nativo</span>
+                            </div>
+                            <div class="lang-bar-bg"><div class="lang-bar-fill" style="width: 100%;"></div></div>
+                        </div>
+                         <div class="lang-item">
+                            <div class="lang-header">
+                                <span>Italiano y rumano</span>
+                                <span class="lang-level">Intermedio</span>
+                            </div>
+                            <div class="lang-bar-bg"><div class="lang-bar-fill" style="width: 50%;"></div></div>
+                        </div>
+                         <div class="lang-item">
+                            <div class="lang-header">
+                                <span>Euskera</span>
+                                <span class="lang-level">A2</span>
+                            </div>
+                            <div class="lang-bar-bg"><div class="lang-bar-fill" style="width: 20%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TECH STACK -->
+                <div class="panel">
+                    <h3>Tech & Herramientas</h3>
+                    <div class="tech-stack">
+                        <!-- Nivel Alto -->
+                        <span class="tech-pill">Genially <span class="tech-level level-alto">Alto</span></span>
+                        <span class="tech-pill">Canva <span class="tech-level level-alto">Alto</span></span>
+                        <span class="tech-pill">IA <span class="tech-level level-alto">Alto</span></span>
+                        <span class="tech-pill">Software ERP <span class="tech-level level-alto">Alto</span></span>
+                        <span class="tech-pill">Investigación y Análisis <span class="tech-level level-alto">Alto</span></span>
+                        
+                        <!-- Nivel Medio -->
+                        <span class="tech-pill">R <span class="tech-level level-medio">Medio</span></span>
+                        <span class="tech-pill">SPSS <span class="tech-level level-medio">Medio</span></span>
+                        <span class="tech-pill">Webflow <span class="tech-level level-medio">Medio</span></span>
+                        <span class="tech-pill">Excel <span class="tech-level level-medio">Medio</span></span>
+                        <span class="tech-pill">Modelos Estadísticos <span class="tech-level level-medio">Medio</span></span>
+                        
+                        <!-- Nivel Aprendizaje -->
+                        <span class="tech-pill">Python <span class="tech-level level-apr">Aprendizaje</span></span>
+                        <span class="tech-pill">SQL <span class="tech-level level-apr">Aprendizaje</span></span>
+                        <span class="tech-pill">Aprendizaje Automático (AA) <span class="tech-level level-apr">Aprendizaje</span></span>
+                        <span class="tech-pill">Simulación <span class="tech-level level-apr">Aprendizaje</span></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MAIN CONTENT AREA -->
+            <div class="feed-panel">
+                
+                <!-- EXPERIENCES FEED (Dynamic) -->
+                <div>
+                    <div class="section-header" style="margin-bottom: 20px;">
+                        <h2>Formación y Experiencia</h2>
+                        <span class="badge" id="feed-badge">Modo: Analítica & Datos</span>
+                    </div>
+                    
+                    <div id="experiences-container" class="experiences-container">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </div>
+
+                <!-- GANTT TIMELINE SECTION (Mes a Mes precisos) -->
+                <div style="margin-top: 24px;">
+                    <div class="section-header" style="margin-bottom: 12px;">
+                        <h2>Roadmap Cronológico</h2>
+                        <span class="badge">Evolución en Paralelo</span>
+                    </div>
+                    <div class="gantt-scroll-hint">Desliza la barra inferior para explorar la línea temporal</div>
+                    
+                    <div class="gantt-container">
+                        <div class="gantt-grid">
+                            
+                            <!-- Años (Cabecera): de 2011 a 2028. Cada año cruza 12 columnas (meses) -->
+                            <div class="gantt-grid-line" style="grid-column: 1;"></div><div class="gantt-year" style="grid-column: 1 / span 12;">2011</div>
+                            <div class="gantt-grid-line" style="grid-column: 13;"></div><div class="gantt-year" style="grid-column: 13 / span 12;">2012</div>
+                            <div class="gantt-grid-line" style="grid-column: 25;"></div><div class="gantt-year" style="grid-column: 25 / span 12;">2013</div>
+                            <div class="gantt-grid-line" style="grid-column: 37;"></div><div class="gantt-year" style="grid-column: 37 / span 12;">2014</div>
+                            <div class="gantt-grid-line" style="grid-column: 49;"></div><div class="gantt-year" style="grid-column: 49 / span 12;">2015</div>
+                            <div class="gantt-grid-line" style="grid-column: 61;"></div><div class="gantt-year" style="grid-column: 61 / span 12;">2016</div>
+                            <div class="gantt-grid-line" style="grid-column: 73;"></div><div class="gantt-year" style="grid-column: 73 / span 12;">2017</div>
+                            <div class="gantt-grid-line" style="grid-column: 85;"></div><div class="gantt-year" style="grid-column: 85 / span 12;">2018</div>
+                            <div class="gantt-grid-line" style="grid-column: 97;"></div><div class="gantt-year" style="grid-column: 97 / span 12;">2019</div>
+                            <div class="gantt-grid-line" style="grid-column: 109;"></div><div class="gantt-year" style="grid-column: 109 / span 12;">2020</div>
+                            <div class="gantt-grid-line" style="grid-column: 121;"></div><div class="gantt-year" style="grid-column: 121 / span 12;">2021</div>
+                            <div class="gantt-grid-line" style="grid-column: 133;"></div><div class="gantt-year" style="grid-column: 133 / span 12;">2022</div>
+                            <div class="gantt-grid-line" style="grid-column: 145;"></div><div class="gantt-year" style="grid-column: 145 / span 12;">2023</div>
+                            <div class="gantt-grid-line" style="grid-column: 157;"></div><div class="gantt-year" style="grid-column: 157 / span 12;">2024</div>
+                            <div class="gantt-grid-line" style="grid-column: 169;"></div><div class="gantt-year" style="grid-column: 169 / span 12;">2025</div>
+                            <div class="gantt-grid-line" style="grid-column: 181;"></div><div class="gantt-year" style="grid-column: 181 / span 12;">2026</div>
+                            <div class="gantt-grid-line" style="grid-column: 193;"></div><div class="gantt-year" style="grid-column: 193 / span 12;">2027</div>
+                            <div class="gantt-grid-line" style="grid-column: 205;"></div><div class="gantt-year" style="grid-column: 205 / span 12;">2028</div>
+
+                            <!-- Fila 2: Inicios, Retail 1, DIA, Máster Data -->
+                            <div class="gantt-bar bg-early" style="grid-column: 9 / 35; grid-row: 2;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Inicios Profesionales</span>
+                                        <span class="gantt-bar-date">Sep 2011 - Oct 2013</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>Profesorado Particular y Lionbridge (Internet Assessor)</strong><br><br>
+                                    Primeras experiencias profesionales. Clases de repaso y análisis de fiabilidad de sitios web.
+                                </div>
+                            </div>
+
+                            <div class="gantt-bar bg-retail" style="grid-column: 47 / 88; grid-row: 2;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Atención al Cliente</span>
+                                        <span class="gantt-bar-date">Nov 2014 - Mar 2018</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>Empresas:</strong> Domino's Pizza, El Corte Inglés, LVMH, No+Vello, Parfois.<br><br>
+                                    Desarrollo de empatía, escucha activa y ventas cruzadas. Gestión ágil de stock, cobros y resolución de incidencias en entornos de alta presión.
+                                </div>
+                            </div>
+                            
+                            <div class="gantt-bar bg-retail" style="grid-column: 148 / 162; grid-row: 2;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Atención Cliente</span>
+                                        <span class="gantt-bar-date">Abr 2023 - May 2024</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>Supermercados DIA</strong><br><br>
+                                    Reposición de existencias, control de caja, asesoramiento y atención al cliente.
+                                </div>
+                            </div>
+
+                            <div class="gantt-bar bg-data" style="grid-column: 177 / 205; grid-row: 2;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Data Science (Máster)</span>
+                                        <span class="gantt-bar-date">Sep 2025 - Dic 2027</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc align-right">
+                                    <strong>UNED</strong><br><br>
+                                    Especialización en modelado estadístico, aprendizaje automático (AA), depuración de datos y simulación utilizando R, Python y SPSS.
+                                </div>
+                            </div>
+
+                            <!-- Fila 3: Grado UNED -->
+                            <div class="gantt-bar bg-edu3" style="grid-column: 118 / 175; grid-row: 3;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Grado en Pedagogía</span>
+                                        <span class="gantt-bar-date">Oct 2020 - Jun 2025</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>UNED</strong><br><br>
+                                    Estudios a distancia compaginados con trabajo full-time. Especialización en metodología de investigación, evaluación y estadística (Nota media: 8,3).
+                                </div>
+                            </div>
+
+                            <!-- Fila 4: Profesora Inglés 1, Profesora Inglés 2, Ikastola -->
+                            <div class="gantt-bar bg-edu1" style="grid-column: 88 / 115; grid-row: 4;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Profesora de Inglés</span>
+                                        <span class="gantt-bar-date">Abr 2018 - Jun 2020</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>Komalingua, Play&Say, MondragonLingua, Clases Particulares</strong><br><br>
+                                    Docencia de educación secundaria y adultos. Planificación académica e integración de herramientas TIC en el aula.
+                                </div>
+                            </div>
+
+                            <div class="gantt-bar bg-edu1" style="grid-column: 145 / 151; grid-row: 4;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Prof. Inglés</span>
+                                        <span class="gantt-bar-date">Ene 2023 - Jun 2023</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>MondragonLingua</strong><br><br>
+                                    Retorno a la docencia. Uso de plataformas e-learning y herramientas como Canva integradas en el aula.
+                                </div>
+                            </div>
+
+                            <div class="gantt-bar bg-edu2" style="grid-column: 166 / 174; grid-row: 4;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Proyecto Ikastola</span>
+                                        <span class="gantt-bar-date">Oct 2024 - May 2025</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc align-right">
+                                    <strong>Ikastola Bastida</strong><br><br>
+                                    Diseño de intervención para fomento del euskera. Recogida de datos, módulos en Genially avanzado y uso de Trello (Matrícula de Honor).
+                                </div>
+                            </div>
+
+                            <!-- Fila 5: Operaciones Etnnic Fase 1 y Fase 2 -->
+                            <div class="gantt-bar bg-ops" style="grid-column: 121 / 145; grid-row: 5;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Operaciones & Logistics</span>
+                                        <span class="gantt-bar-date">Ene 2021 - Dic 2022</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc">
+                                    <strong>Empresa de fabricación de bicicletas</strong><br><br>
+                                    Gestión comercial, exportación y logística B2B. Liderazgo del desarrollo de la web corporativa desde cero asimilando Webflow.
+                                </div>
+                            </div>
+
+                            <div class="gantt-bar bg-ops" style="grid-column: 162 / 205; grid-row: 5;" onclick="toggleGanttCard(this)">
+                                <div class="gantt-bar-header">
+                                    <div class="gantt-bar-info">
+                                        <span class="gantt-bar-title">Operaciones & Logistics</span>
+                                        <span class="gantt-bar-date">Jun 2024 - Actualidad</span>
+                                    </div>
+                                    <span class="gantt-indicator">+</span>
+                                </div>
+                                <div class="gantt-bar-desc align-right">
+                                    <strong>Empresa de fabricación de bicicletas</strong><br><br>
+                                    Reincorporación: Gestión de pedidos mediante ERP, optimización documental y soporte técnico B2B (Inglés C1). Reducción del 60% en tiempos operativos.
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ SECTION -->
+                <div style="margin-top: 24px;">
+                    <div class="section-header" style="margin-bottom: 20px;">
+                        <h2>Preguntas Frecuentes (FAQ)</h2>
+                    </div>
+                    
+                    <div class="faq-container">
+                        
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Cómo lograste compaginar trabajo a tiempo completo y estudios con tan buenos resultados?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    La disciplina y la gestión del tiempo han sido mis mayores pilares. Cursar mi Grado en la UNED (a distancia) mientras mantenía responsabilidades laborales forjó mi capacidad para priorizar tareas, establecer metodologías de trabajo eficientes y mantener un alto nivel de resiliencia y autoaprendizaje.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                Tienes base en Pedagogía, ¿por qué el salto a los datos?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    La pedagogía tiene un fuerte componente científico y de evaluación; también se estudia estadística y el comportamiento de las personas. Esto es una base muy buena para el análisis y la ciencia de datos del comportamiento del consumidor o en otros ámbitos como el de la salud. Siempre he sentido pasión por la ciencia, así que estudiar este máster aúna dos mundos con los que me siento plenamente identificada.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Cómo mediste el impacto real del plan de intervención que diseñaste en Ikastola Bastida?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Utilizamos tests de evaluación en cada sesión, así como cuestionarios previos y posteriores a la realización de la intervención, complementado con la observación directa del alumnado durante el transcurso de las sesiones.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿De qué manera integras herramientas como Genially y Webflow en la creación de experiencias de aprendizaje?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Utilizando los principios del diseño instruccional para crear experiencias interactivas que pongan el foco en el estudiante, logrando así mantener su atención y fomentar el aprendizaje efectivo.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                Mencionas la automatización de tareas con IA. ¿Cómo la utilizas en tu día a día?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Utilizo la IA para generar contenido, realizar programación sencilla o ayudarme a generar ideas nuevas. Siempre reviso rigurosamente las salidas para comprobar su corrección y adecuación antes de implementarlas.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Cómo adaptas tus metodologías de enseñanza para diferentes perfiles de usuarios?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Los perfiles más jóvenes requieren ideas más sencillas, reducidas y claras, y valoran mucho la interacción y una estética muy visual. Los perfiles adultos buscan mayor profundidad y sobriedad en el diseño, sin perder la sencillez. Aún así, la adaptación depende mucho del público concreto de la acción educativa que se deba llevar a cabo.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Cómo utilizas el análisis de datos para mejorar un programa educativo?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Utilizando tests psicológicos, cognitivos y de aptitudes. A través de los datos recogidos, se puede observar estadísticamente si ha existido una mejora real en los KPIs que se hayan planteado al principio del programa.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Cómo traduces análisis estadísticos complejos para un público no técnico?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Definiendo y aislando los indicadores clave (KPIs) para que el público pueda comprender con total claridad su impacto y utilidad directa en el mundo real o en los objetivos de la empresa.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                Dominas R y SPSS, pero estás en aprendizaje activo de SQL y Python. ¿Cómo lo gestionas?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Estoy aprendiendo R y SPSS con gran profundidad y rigor metodológico en el máster. En paralelo, SQL y Python los estoy aprendiendo de forma autónoma a través de Codecademy a un ritmo algo menos intensivo, pero constante.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Qué tipo de modelos estadísticos has ajustado y para qué escenarios?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Principalmente modelos de regresión, clasificación y asociación. Además, realizo simulaciones de datos que me permiten evaluar diferentes escenarios posibles y prever comportamientos futuros.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="faq-question" onclick="toggleFaq(this)">
+                                ¿Cómo crees que tu experiencia comercial y logística aporta valor a tu rol como analista de datos?
+                                <span class="faq-icon">▼</span>
+                            </button>
+                            <div class="faq-answer">
+                                <div class="faq-answer-inner">
+                                    Al haber gestionado facturación, ventas B2B/B2C y logística internacional de forma integral, poseo una fuerte visión de negocio. Esta experiencia me permite ir más allá de los números: me ayuda a identificar rápidamente los factores reales que influyen en los resultados empresariales y a enfocar el análisis de datos hacia soluciones prácticas y rentables.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STRUCTURE ---
+        const profiles = {
+            data: {
+                id: "data",
+                title: "Analítica & Datos",
+                radar: [90, 75, 45, 60],
+                experiences: [
+                    {
+                        title: "Máster en Metodología de las Ciencias del Comportamiento (90 créditos)",
+                        company: "UNED | Especialización en Análisis de Datos y Diseño de Investigación",
+                        date: "2025 - 2027",
+                        desc: `<ul>
+                                <li>Depuración de grandes volúmenes de datos con R y aplicación de algoritmos para identificar patrones y predecir tendencias.</li>
+                                <li>Ajuste de modelos estadísticos (regresión, clasificación y asociación) para detectar los factores clave que influyen en los resultados.</li>
+                                <li>Control de calidad de la información y rigurosidad metodológica para garantizar que los análisis sean robustos y fiables.</li>
+                                <li>Realización de simulaciones para evaluar diferentes escenarios y prever comportamientos futuros basados en datos.</li>
+                                <li>Redacción de informes técnicos que traducen análisis complejos en conclusiones claras y accionables para la toma de decisiones.</li>
+                               </ul>`,
+                        tags: ["R", "Modelado Estadístico", "Simulación", "Analítica de Datos", "Data Storytelling"]
+                    },
+                    {
+                        title: "Grado en Pedagogía",
+                        company: "UNED | Nota media: 8,3/10 (5 Matrículas de Honor)",
+                        date: "2020 - 2025",
+                        desc: `<ul>
+                                <li>Diseño de encuestas y herramientas de recogida de datos para asegurar información fiable.</li>
+                                <li>Evaluación de impacto en proyectos para medir resultados y detectar puntos de mejora.</li>
+                                <li>Investigación y síntesis de temas técnicos complejos para generar informes de calidad.</li>
+                                <li>Traducción de estadísticas a conclusiones claras que ayuden a tomar decisiones.</li>
+                                <li>Análisis de necesidades en entornos reales y propuesta de soluciones basadas en datos.</li>
+                               </ul>
+                               <div class="exp-highlight">Matrícula de Honor en el TFG por una revisión sistemática sobre la educación en física cuántica y Matrícula de Honor en prácticas por un proyecto de promoción del uso del euskera.</div>`,
+                        tags: ["Diseño de Investigación", "Análisis de Comportamiento", "Evaluación de Impacto", "Pensamiento Crítico"]
+                    }
+                ]
+            },
+            ops: {
+                id: "ops",
+                title: "Customer care, logistics & marketing",
+                radar: [45, 85, 95, 40],
+                experiences: [
+                    {
+                        title: "Especialista en Soporte Administrativo, Marketing y Técnico",
+                        company: "Empresa de fabricación de bicicletas, Mondragón",
+                        date: "Ene 2021 - Actualidad",
+                        desc: `<ul>
+                                <li>Desarrollo y mantenimiento de la web corporativa de forma autónoma (Webflow), mejorando la imagen digital sin recurrir a agencias externas.</li>
+                                <li>Gestión integral del proceso comercial, desde la elaboración de presupuestos y facturación hasta el seguimiento de cobros.</li>
+                                <li>Coordinación logística de envíos nacionales e internacionales, resolviendo incidencias de transporte y plazos de entrega.</li>
+                                <li>Atención técnica y comercial a clientes B2B (distribuidores) y B2C en inglés para el mercado europeo.</li>
+                                <li>Creación de contenidos y documentación técnica de producto para facilitar la comunicación con el cliente y la red de ventas.</li>
+                                <li>Resolución de incidencias diarias en un entorno multidisciplinar, asegurando la fluidez de la operativa general de la empresa.</li>
+                               </ul>`,
+                        tags: ["Gestión Integral B2B", "Logística Internacional", "Webflow", "Resolución de Problemas"]
+                    },
+                    {
+                        title: "Especialista en Atención al Cliente (Sector Retail)",
+                        company: "Sephora / El Corte Inglés / Dia",
+                        date: "2014 - 2024",
+                        desc: `<ul>
+                                <li>Atención directa al cliente y gestión de ventas en entornos de ritmo alto.</li>
+                                <li>Resolución de incidencias y comunicación con perfiles de clientes muy variados, priorizando la agilidad.</li>
+                                <li>Adaptabilidad a diferentes metodologías de trabajo y entornos de cara al público bajo presión.</li>
+                               </ul>`,
+                        tags: ["Atención al Cliente", "Gestión bajo presión", "Adaptabilidad"]
+                    }
+                ]
+            },
+            edu: {
+                id: "edu",
+                title: "E-Learning & EdTech",
+                radar: [55, 90, 50, 95],
+                experiences: [
+                    {
+                        title: "Pedagoga (Prácticas - Responsable de Proyecto)",
+                        company: "Ikastola Bastida, Labastida",
+                        date: "Oct 2024 - May 2025",
+                        desc: `<ul>
+                                <li>Diseño y ejecución de un plan de intervención integral para la promoción del uso del euskera calificado con Matrícula de Honor basado en el análisis de la situación inicial y medición de impacto mediante indicadores.</li>
+                                <li>Desarrollo de materiales y módulos digitales interactivos mediante Genially para facilitar el proceso de aprendizaje.</li>
+                                <li>Análisis de la situación inicial y seguimiento de objetivos para medir el impacto real del proyecto.</li>
+                                <li>Elaboración de informes de evaluación final detallando los resultados y puntos de mejora.</li>
+                               </ul>`,
+                        tags: ["Diseño Instruccional", "Genially (Avanzado)", "Análisis de Aprendizaje", "Matrícula de Honor"]
+                    },
+                    {
+                        title: "Profesora de Inglés",
+                        company: "MondragonLingua, Komalingua",
+                        date: "2014 - 2023",
+                        desc: `<ul>
+                                <li>Impartición de clases de inglés a grupos de diferentes niveles, gestionando la planificación y los objetivos de cada curso.</li>
+                                <li>Diseño y adaptación de materiales didácticos, manteniendo altos estándares de calidad educativa.</li>
+                                <li>Capacidad de divulgación técnica adaptada a los requerimientos y perfiles del alumnado.</li>
+                               </ul>`,
+                        tags: ["Docencia Bilingüe", "Planificación Educativa", "Capacidad de Divulgación"]
+                    }
+                ]
+            }
+        };
+
+        let currentMode = 'data';
+
+        // --- CHART INITIALIZATION ---
+        const ctx = document.getElementById('skillsRadar').getContext('2d');
+        let radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                /* Separamos los nombres largos en arrays para generar los saltos de línea */
+                labels: [['Análisis', '& Datos'], ['Desarrollo', 'Digital'], ['Gestión', 'Operativa'], ['Pedagogía', '& Edu']],
+                datasets: [{
+                    label: 'Nivel de Enfoque',
+                    data: profiles.data.radar,
+                    backgroundColor: 'rgba(59, 130, 246, 0.15)', /* Azul tech translúcido */
+                    borderColor: '#3b82f6', 
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#18181b',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#3b82f6',
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                /* Ampliamos el margen interno para que no toque los bordes del contenedor */
+                layout: {
+                    padding: 25 
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255,255,255,0.05)' },
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        pointLabels: {
+                            font: { size: 11, family: 'Inter', weight: '600' },
+                            color: '#a1a1aa' /* Texto gris claro para dark mode */
+                        },
+                        ticks: { display: false, min: 0, max: 100 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) { return context.raw + '% Focus'; }
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- LOGIC: UI MODES ---
+        function setMode(mode) {
+            currentMode = mode;
+            // Update Buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + mode).classList.add('active');
+
+            // Update Badge
+            document.getElementById('feed-badge').textContent = "Modo: " + profiles[mode].title;
+
+            // Update Chart
+            radarChart.data.datasets[0].data = profiles[mode].radar;
+            radarChart.update();
+
+            // Render Feed
+            renderFeed(profiles[mode].experiences);
+        }
+
+        function renderFeed(experiences) {
+            const container = document.getElementById('experiences-container');
+            container.innerHTML = '';
+
+            experiences.forEach((exp, index) => {
+                const tagsHtml = exp.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+                
+                const card = document.createElement('div');
+                card.className = 'exp-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                card.innerHTML = `
+                    <div class="exp-header">
+                        <div>
+                            <h3 class="exp-title">${exp.title}</h3>
+                            <div class="exp-company">${exp.company}</div>
+                        </div>
+                        <div class="exp-date">${exp.date}</div>
+                    </div>
+                    <div class="exp-desc">${exp.desc}</div>
+                    <div class="tags">
+                        ${tagsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- LOGIC: FAQ ACCORDION ---
+        function toggleFaq(button) {
+            const item = button.parentElement;
+            const answer = item.querySelector('.faq-answer');
+            
+            // Toggle active class
+            item.classList.toggle('active');
+            
+            // Animate height
+            if (item.classList.contains('active')) {
+                answer.style.maxHeight = answer.scrollHeight + "px";
+            } else {
+                answer.style.maxHeight = "0";
+            }
+        }
+
+        // --- LOGIC: GANTT BAR EXPAND (ACCORDION STYLE) ---
+        function toggleGanttCard(element) {
+            // Close all others first
+            document.querySelectorAll('.gantt-bar').forEach(bar => {
+                if(bar !== element) {
+                    bar.classList.remove('expanded');
+                    bar.querySelector('.gantt-indicator').textContent = '+';
+                }
+            });
+
+            const isExpanded = element.classList.toggle('expanded');
+            const indicator = element.querySelector('.gantt-indicator');
+            indicator.textContent = isExpanded ? '−' : '+';
+        }
+
+        // Initialize with 'data' mode on load
+        window.onload = () => setMode('data');
+
+    </script>
+</body>
+</html>
